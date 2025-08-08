@@ -1,2 +1,15 @@
 # Bar-Bot
 just a bot i made for my server, you can add it if you want lol
+
+
+# what it does
+respond when you type !bartender plus whatever you wanna say
+
+keeps the convo going after that, no need to keep using commands
+
+serves virtual drinks with jokes and personality
+
+remembers a bit of what you said to feel less like a robot
+
+runs on google’s free ai, so no cost to you
+
