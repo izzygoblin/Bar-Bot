@@ -4,17 +4,14 @@ const activeChats = {}; // user_id: last_message_time
 class ConversationManager {
     startConversation(userId) {
         activeChats[userId] = Date.now();
-        console.log(`Started conversation tracking for user ${userId}`);
     }
     
     updateConversation(userId) {
         activeChats[userId] = Date.now();
-        console.log(`Updated conversation timestamp for user ${userId}`);
     }
     
     endConversation(userId) {
         delete activeChats[userId];
-        console.log(`Ended conversation for user ${userId}`);
     }
     
     isInConversation(userId) {
@@ -33,7 +30,7 @@ class ConversationManager {
         Object.keys(activeChats).forEach(id => {
             if (activeChats[id] < tenMinutesAgo) {
                 delete activeChats[id];
-                console.log(`Auto-ended conversation for user ${id} due to inactivity`);
+                // Conversation auto-ended due to inactivity
             }
         });
     }
