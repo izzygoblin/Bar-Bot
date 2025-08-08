@@ -17,6 +17,7 @@ async function handleBartenderCommand(message, args) {
         
         // Start tracking this conversation
         activeChats[userId] = Date.now();
+        logger.info(`Started conversation tracking for user ${userId}`);
         
         const bartenderReply = await getBartenderReply(userMessage);
         await message.reply(bartenderReply);
@@ -44,6 +45,7 @@ async function handleBartenderConversation(message) {
         
         // Update conversation timestamp
         activeChats[userId] = Date.now();
+        logger.info(`Updated conversation timestamp for user ${userId}`);
         
         const bartenderReply = await getBartenderReply(message.content);
         await message.reply(bartenderReply);
@@ -70,8 +72,12 @@ module.exports = {
             }
         });
         
+        // Debug: Log all message events
+        logger.info(`Message from ${message.author.tag}: "${message.content}" (Active chats: ${Object.keys(activeChats).length})`);
+        
         // Check if user is in an active conversation (and not using a command)
         if (activeChats[userId] && !message.content.startsWith(config.prefix)) {
+            logger.info(`Continuing conversation for user ${userId}`);
             await handleBartenderConversation(message);
             return;
         }
