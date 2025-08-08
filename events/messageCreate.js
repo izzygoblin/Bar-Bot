@@ -2,9 +2,7 @@ const { Events } = require('discord.js');
 const config = require('../config');
 const logger = require('../utils/logger');
 const { getBartenderReply } = require('../commands/bartender');
-
-// Track active conversations with the bartender
-const activeChats = {}; // user_id: last_message_time
+const conversationManager = require('../utils/conversationManager');
 
 // Handle bartender prefix command
 async function handleBartenderCommand(message, args) {
@@ -16,8 +14,7 @@ async function handleBartenderCommand(message, args) {
         await message.channel.sendTyping();
         
         // Start tracking this conversation
-        activeChats[userId] = Date.now();
-        logger.info(`Started conversation tracking for user ${userId}`);
+        conversationManager.startConversation(userId);
         
         const bartenderReply = await getBartenderReply(userMessage);
         await message.reply(bartenderReply);
@@ -34,7 +31,7 @@ async function handleBartenderConversation(message) {
     
     // Check if user wants to end conversation
     if (['bye', 'goodbye', 'see ya', 'see you', 'later', 'gotta go'].includes(messageContent)) {
-        delete activeChats[userId];
+        conversationManager.endConversation(userId);
         await message.reply('Take care, friend. Come back anytime! 🍻');
         return;
     }
@@ -44,8 +41,7 @@ async function handleBartenderConversation(message) {
         await message.channel.sendTyping();
         
         // Update conversation timestamp
-        activeChats[userId] = Date.now();
-        logger.info(`Updated conversation timestamp for user ${userId}`);
+        conversationManager.updateConversation(userId);
         
         const bartenderReply = await getBartenderReply(message.content);
         await message.reply(bartenderReply);
@@ -64,19 +60,13 @@ module.exports = {
         const userId = message.author.id;
         
         // Clean up old conversations (after 10 minutes of inactivity)
-        const now = Date.now();
-        const tenMinutesAgo = now - (10 * 60 * 1000);
-        Object.keys(activeChats).forEach(id => {
-            if (activeChats[id] < tenMinutesAgo) {
-                delete activeChats[id];
-            }
-        });
+        conversationManager.cleanupOldConversations();
         
         // Debug: Log all message events
-        logger.info(`Message from ${message.author.tag}: "${message.content}" (Active chats: ${Object.keys(activeChats).length})`);
+        logger.info(`Message from ${message.author.tag}: "${message.content}" (Active chats: ${Object.keys(conversationManager.getActiveChats()).length})`);
         
         // Check if user is in an active conversation (and not using a command)
-        if (activeChats[userId] && !message.content.startsWith(config.prefix)) {
+        if (conversationManager.isInConversation(userId) && !message.content.startsWith(config.prefix)) {
             logger.info(`Continuing conversation for user ${userId}`);
             await handleBartenderConversation(message);
             return;

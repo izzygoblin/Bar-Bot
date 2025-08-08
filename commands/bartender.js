@@ -1,5 +1,6 @@
 const { SlashCommandBuilder } = require('discord.js');
 const { GoogleGenAI } = require('@google/genai');
+const conversationManager = require('../utils/conversationManager');
 
 const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
 
@@ -36,8 +37,12 @@ module.exports = {
     
     async execute(interaction) {
         const userMessage = interaction.options.getString('message') || 'Greet the customers.';
+        const userId = interaction.user.id;
         
         await interaction.deferReply();
+        
+        // Start conversation tracking for slash commands too
+        conversationManager.startConversation(userId);
         
         const bartenderReply = await getBartenderReply(userMessage);
         await interaction.editReply(bartenderReply);
