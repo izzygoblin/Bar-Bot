@@ -8,8 +8,8 @@ const eventHandler = require('./handlers/eventHandler');
 const client = new Client({
     intents: [
         GatewayIntentBits.Guilds,
-        GatewayIntentBits.GuildMessages
-        // Removed MessageContent and GuildMembers intents as they require special permissions
+        GatewayIntentBits.GuildMessages,
+        GatewayIntentBits.MessageContent // Required to read message content for conversations
     ]
 });
 
