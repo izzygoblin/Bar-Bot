@@ -1,6 +1,23 @@
 const { Events } = require('discord.js');
 const config = require('../config');
 const logger = require('../utils/logger');
+const { getBartenderReply } = require('../commands/bartender');
+
+// Handle bartender prefix command
+async function handleBartenderCommand(message, args) {
+    const userMessage = args.join(' ') || 'Greet the customers.';
+    
+    try {
+        // Send typing indicator
+        await message.channel.sendTyping();
+        
+        const bartenderReply = await getBartenderReply(userMessage);
+        await message.reply(bartenderReply);
+    } catch (error) {
+        logger.error('Error in bartender command:', error);
+        await message.reply('The bartender seems to have passed out. Try again later!');
+    }
+}
 
 module.exports = {
     name: Events.MessageCreate,
@@ -20,6 +37,9 @@ module.exports = {
                     break;
                 case 'help':
                     message.reply('ℹ️ Use `/help` to see all available commands!');
+                    break;
+                case 'bartender':
+                    handleBartenderCommand(message, args);
                     break;
                 default:
                     // Don't respond to unknown prefix commands to avoid spam
