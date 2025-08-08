@@ -41,12 +41,19 @@ process.on('uncaughtException', error => {
 });
 
 // Login to Discord
+logger.info('Attempting to login with token length:', config.token ? config.token.length : 'undefined');
 client.login(config.token)
     .then(() => {
         logger.info('Bot login initiated successfully');
     })
     .catch(error => {
-        logger.error('Failed to login to Discord:', error);
+        logger.error('Failed to login to Discord:');
+        logger.error('Error message:', error.message);
+        logger.error('Error code:', error.code);
+        logger.error('Error stack:', error.stack);
+        if (error.cause) {
+            logger.error('Error cause:', error.cause);
+        }
         process.exit(1);
     });
 
